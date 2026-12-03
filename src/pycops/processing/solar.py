@@ -9,13 +9,27 @@ from __future__ import annotations
 import math
 
 
-def sun_position(month: int, day: int, hour_utc: float, lon: float, lat: float) -> tuple[float, float]:
+def sun_position(
+    month: int,
+    day: int,
+    hour_utc: float,
+    lon: float,
+    lat: float,
+    *,
+    allow_below_horizon: bool = False,
+) -> tuple[float, float]:
     """Solar zenith and azimuth angles (degrees) for a date/time/location.
 
     ``hour_utc`` is decimal UTC time (0.0-23.999). ``lon`` is in decimal
     degrees (east positive); ``lat`` in decimal degrees (north positive).
-    Returns ``(zenith_deg, azimuth_deg)``; zenith is ``-1`` when the sun is
-    below the horizon (matching the R package's sentinel).
+
+    Returns ``(zenith_deg, azimuth_deg)``.
+
+    By default, zenith is ``-1`` when the sun is below the horizon
+    (matching the R package's sentinel).
+
+    When ``allow_below_horizon`` is True, the actual solar zenith
+    angle is retained, including angles greater than 90 degrees.
     """
     if month <= 2:
         day_of_year = 31 * (month - 1) + day
@@ -73,7 +87,8 @@ def sun_position(month: int, day: int, hour_utc: float, lon: float, lat: float) 
 
     zenith_deg = 90.0 - math.degrees(elevation)
     azimuth_deg = math.degrees(azimuth)
-    if zenith_deg > 90.0:
+
+    if zenith_deg > 90.0 and not allow_below_horizon:
         zenith_deg = -1.0
 
     return zenith_deg, azimuth_deg
